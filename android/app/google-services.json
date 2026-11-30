@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "234720395295",
+    "project_id": "fundiapp-2026",
+    "storage_bucket": "fundiapp-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:234720395295:android:1c1bc9460203a0105a952a",
+        "android_client_info": {
+          "package_name": "com.example.fundiapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvMp-muYskIp16uuM7tttCr10cPIpQ0To"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

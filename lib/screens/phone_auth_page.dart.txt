@@ -1,0 +1,172 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import '../services/database_service.dart';
+import 'onboarding_screen.dart';
+import 'home_screen.dart';
+
+class PhoneAuthPage extends StatefulWidget {
+  const PhoneAuthPage({super.key});
+
+  @override
+  State<PhoneAuthPage> createState() => _PhoneAuthPageState();
+}
+
+class _PhoneAuthPageState extends State<PhoneAuthPage> {
+  final _phoneController = TextEditingController();
+  final _otpController = TextEditingController();
+  final _auth = FirebaseAuth.instance;
+  final _dbService = DatabaseService();
+
+  String _verificationId = "";
+  bool _codeSent = false;
+  bool _isLoading = false;
+
+  void _showSnackBar(String message, Color color) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: color));
+  }
+
+  Future<void> _sendOtp() async {
+    final phone = _phoneController.text.trim();
+    if (phone.isEmpty) {
+      _showSnackBar("Please enter a phone number", Colors.red);
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      await _auth.verifyPhoneNumber(
+        phoneNumber: phone,
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          await _auth.signInWithCredential(credential);
+        },
+        verificationFailed: (FirebaseAuthException e) {
+          _showSnackBar(e.message ?? "Verification failed", Colors.red);
+          setState(() => _isLoading = false);
+        },
+        codeSent: (String verificationId, int? resendToken) {
+          setState(() {
+            _verificationId = verificationId;
+            _codeSent = true;
+            _isLoading = false;
+          });
+          _showSnackBar("OTP Sent Successfully!", Colors.green);
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {
+          _verificationId = verificationId;
+        },
+      );
+    } catch (e) {
+      _showSnackBar(e.toString(), Colors.red);
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _verifyOtp() async {
+    if (_otpController.text.trim().isEmpty) {
+      _showSnackBar("Please enter the 6-digit code", Colors.red);
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      PhoneAuthCredential credential = PhoneAuthProvider.credential(
+        verificationId: _verificationId,
+        smsCode: _otpController.text.trim(),
+      );
+
+      UserCredential userCredential = await _auth.signInWithCredential(
+        credential,
+      );
+      User? user = userCredential.user;
+
+      if (user != null && mounted) {
+        bool exists = await _dbService.userProfileExists(user.uid);
+
+        if (exists) {
+          var profile = await _dbService.getUserProfile(user.uid);
+          if (profile != null && profile.isOnboarded) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const HomeScreen()),
+            );
+            return;
+          }
+        }
+
+        // Fixed: Route cleanly without passing parameters, matching OnboardingScreen's default constructor setup
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const OnboardingScreen()),
+        );
+      }
+    } catch (e) {
+      _showSnackBar("Invalid code. Try again.", Colors.red);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("FundiApp Login")),
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!_codeSent) ...[
+              const Text("Enter your phone number to continue:"),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: "Phone Number (with +)",
+                  border: OutlineInputBorder(),
+                  hintText: "+254 712 345678",
+                ),
+              ),
+              const SizedBox(height: 16),
+              _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : ElevatedButton(
+                      onPressed: _sendOtp,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0A3C26),
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text("Send Code"),
+                    ),
+            ] else ...[
+              const Text("Enter the 6-digit OTP code sent to you:"),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _otpController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: "Verification Code",
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : ElevatedButton(
+                      onPressed: _verifyOtp,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0A3C26),
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text("Verify & Login"),
+                    ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
