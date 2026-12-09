@@ -1,17 +1,33 @@
-# fundiapp
+# K-FUNDI: Network-Resilient Mobile Marketplace for Informal Artisan Discovery
 
-A new Flutter project.
+**Course:** APT 4900A — Final-Term Project (United States International University – Africa)  
+**Student:** Abdikhalid Ibrahim (ID: 670864)  
+**Supervisor:** Prof. Stanley Githinji  
 
-## Getting Started
+## Overview
+K-FUNDI is a cross-platform mobile application built with **Flutter (Dart)** and **Google Firebase** that connects urban households in Nairobi with verified informal tradespeople (*Fundis*). Designed under a Design Science Research (DSR) framework, the system addresses unverified word-of-mouth hiring, lack of proximity discovery, and mobile app crashes caused by unstable 3G/4G mobile connections.
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## System Architecture & Database Used
+* **Frontend Framework:** Flutter SDK (Dart v3.x) featuring a high-contrast outdoor dark UI (`#0E1110`).
+* **Backend & Authentication:** Google Firebase (`firebase_auth` supporting Kenyan `+254` phone OTP and Email/Password).
+* **Database:** **Cloud Firestore (NoSQL Document Database)** with offline persistence enabled and role-based Firestore Security Rules.
+  * `users` collection: Stores user profiles (`uid`, `name`, `phoneNumber`, `role` [`client` | `fundi` | `admin`], `isApproved`, and trade `metadata`).
+  * `chats` collection & `messages` sub-collection: Stores real-time client-artisan negotiation threads.
+* **Geolocation Engine:** Flutter `geolocator` package for client GPS coordinate retrieval and proximity distance scoring.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+---
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## How to Run the Application & Backend
+
+### Prerequisites
+* Flutter SDK (`3.x` or higher) & Dart SDK
+* Android Studio / VS Code with Android Emulator (API 29+) or physical Android device
+* Active Firebase project configured with `google-services.json` (excluded from public repo for security)
+
+### Setup Instructions
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/](https://github.com/)<khalose>/-k-fundi-.git
+   cd -k-fundi-
