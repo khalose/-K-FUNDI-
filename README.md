@@ -29,5 +29,5 @@ K-FUNDI is a cross-platform mobile application built with **Flutter (Dart)** and
 ### Setup Instructions
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/](https://github.com/)<khalose>/-k-fundi-.git
-   cd -k-fundi-
+   git clone [https://github.com/](https://github.com/)<khalose>/-K-FUNDI-.git
+   cd -K-FUNDI-
